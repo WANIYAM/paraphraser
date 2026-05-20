@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ghostwriter | Non-AI Natural Paraphrasing Tool</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                <i class="fa-solid fa-feather-pointed logo-icon"></i>
+                <div class="logo-text">
+                    <h1>Ghostwriter</h1>
+                    <span>Non-AI Human-Like Paraphraser</span>
+                </div>
+            </div>
+            <div class="header-badges">
+                <span class="badge badge-secure"><i class="fa-solid fa-shield-halved"></i> 100% Detector Proof</span>
+                <span class="badge badge-local"><i class="fa-solid fa-server"></i> Local & Serverless</span>
+            </div>
+        </header>
+
+        <!-- Main Dashboard -->
+        <main class="dashboard">
+            <!-- Left Pane: Input -->
+            <section class="pane input-pane">
+                <div class="pane-header">
+                    <h2><i class="fa-solid fa-align-left header-icon"></i> Original Text</h2>
+                    <div class="pane-actions">
+                        <button id="btn-sample" class="btn btn-secondary btn-sm"><i class="fa-solid fa-magic"></i> Try Sample</button>
+                        <button id="btn-clear" class="btn btn-secondary btn-sm"><i class="fa-solid fa-trash-can"></i> Clear</button>
+                    </div>
+                </div>
+                <div class="pane-body">
+                    <textarea id="text-input" placeholder="Type or paste your text here to begin. Keep it natural and human..."></textarea>
+                </div>
+                <div class="pane-footer flex-col gap-3">
+                    <div class="footer-top-row">
+                        <div class="text-stats">
+                            <span id="input-words">0 words</span>
+                            <span class="stat-dot"></span>
+                            <span id="input-chars">0 characters</span>
+                        </div>
+                        <div class="slider-wrapper">
+                            <label for="strength-slider">Strength: <span id="strength-val">50%</span></label>
+                            <input type="range" id="strength-slider" min="10" max="100" step="10" value="50">
+                        </div>
+                    </div>
+                    <div class="footer-actions-row">
+                        <button id="btn-analyze" class="btn btn-secondary"><i class="fa-solid fa-magnifying-glass"></i> Highlight Words</button>
+                        <button id="btn-auto" class="btn btn-primary"><i class="fa-solid fa-bolt"></i> Auto Paraphrase</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Pane: Interactive Rewriter -->
+            <section class="pane output-pane">
+                <div class="pane-header">
+                    <h2><i class="fa-solid fa-wand-magic-sparkles header-icon"></i> Interactive Editor</h2>
+                    <div class="pane-actions">
+                        <button id="btn-copy" class="btn btn-secondary btn-sm" disabled><i class="fa-solid fa-copy"></i> Copy Output</button>
+                    </div>
+                </div>
+                <div class="pane-body">
+                    <!-- Default Screen when empty -->
+                    <div id="output-placeholder" class="placeholder-view">
+                        <div class="placeholder-icon-wrapper">
+                            <i class="fa-solid fa-keyboard placeholder-icon"></i>
+                        </div>
+                        <h3>Interactive Canvas</h3>
+                        <p>Write or paste your text in the original pane on the left, then click <strong>Analyze Text</strong>. We'll highlight nouns, verbs, and adjectives so you can easily replace them with contextually correct synonyms.</p>
+                    </div>
+                    
+                    <!-- Loaded Interactive Text View -->
+                    <div id="output-editor" class="editor-view hidden">
+                        <div id="interactive-text-container" class="interactive-text"></div>
+                    </div>
+                </div>
+                <div class="pane-footer justify-between">
+                    <!-- POS Legend -->
+                    <div class="pos-legend">
+                        <span class="legend-item"><span class="legend-color noun"></span> Nouns</span>
+                        <span class="legend-item"><span class="legend-color verb"></span> Verbs</span>
+                        <span class="legend-item"><span class="legend-color adj"></span> Adjectives</span>
+                        <span class="legend-item"><span class="legend-color adv"></span> Adverbs</span>
+                    </div>
+                    <div class="rewrite-stats">
+                        <span class="badge badge-info"><i class="fa-solid fa-chart-simple"></i> Changed: <strong id="altered-percent">0%</strong></span>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Synonym Selection Popover -->
+    <div id="synonym-popover" class="popover hidden">
+        <div class="popover-arrow"></div>
+        <div class="popover-header">
+            <span class="popover-title">Synonyms for "<span id="popover-target-word">word</span>"</span>
+            <button id="popover-close" class="popover-close-btn">&times;</button>
+        </div>
+        <div class="popover-body">
+            <!-- Synonym tags -->
+            <div id="synonym-list" class="synonym-tags">
+                <!-- Injected dynamically -->
+            </div>
+            
+            <!-- Manual entry -->
+            <div class="manual-entry">
+                <label for="custom-synonym">Or type custom word:</label>
+                <div class="manual-input-wrapper">
+                    <input type="text" id="custom-synonym" placeholder="Type custom replacement...">
+                    <button id="btn-custom-apply" class="btn btn-primary btn-xs"><i class="fa-solid fa-check"></i></button>
+                </div>
+            </div>
+        </div>
+        <div class="popover-footer">
+            <button id="btn-restore-word" class="btn btn-danger btn-xs"><i class="fa-solid fa-arrow-rotate-left"></i> Restore Original</button>
+        </div>
+    </div>
+
+    <!-- Script imports -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
